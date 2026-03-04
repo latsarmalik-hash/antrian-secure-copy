@@ -1,62 +1,72 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <title>Admin Antrian</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        body {
-            font-family: Arial;
-            background: #111;
-            color: white;
-            text-align: center;
-            padding-top: 100px;
-        }
-        input, button {
-            padding: 10px;
-            font-size: 16px;
-            margin: 10px;
-        }
-        #panel { display: none; }
-    </style>
+<meta charset="UTF-8">
+<title>Admin Antrian</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin-top: 80px;
+    }
+
+    h1 {
+        font-size: 40px;
+    }
+
+    button {
+        font-size: 24px;
+        padding: 15px 40px;
+        margin: 15px;
+        cursor: pointer;
+    }
+
+    #status {
+        margin-top: 20px;
+        font-size: 18px;
+        color: green;
+    }
+</style>
 </head>
+
 <body>
 
-<h2>Login Admin</h2>
-<input type="password" id="password" placeholder="Masukkan Password">
-<button onclick="login()">Login</button>
+<h1>Panel Admin Antrian</h1>
 
-<div id="panel">
-    <h2>Ubah Nomor Antrian</h2>
-    <input type="number" id="nomorBaru" placeholder="Nomor Baru">
-    <button onclick="updateNomor()">Update</button>
-</div>
+<button onclick="updateNomor('next')">Panggil Nomor Berikutnya</button>
+<button onclick="updateNomor('reset')">Reset Nomor</button>
+
+<div id="status"></div>
 
 <script>
-    const ADMIN_PASSWORD = "12345"; // GANTI password di sini
-    const scriptURL = "https://script.google.com/macros/s/AKfycbw0ML7fMB4XnTWL8A1vI8SPeK-NNsRpPkzURtNi1vL67xwj9HtIhQ5itqZ4hfwG8V3Jyw/exec";
 
-    function login() {
-        const pass = document.getElementById("password").value;
-        if(pass === ADMIN_PASSWORD) {
-            document.getElementById("panel").style.display = "block";
-            alert("Login berhasil");
-        } else {
-            alert("Password salah");
-        }
-    }
+const scriptURL = "/api/update"; // ✅ Pakai proxy Vercel
 
-    function updateNomor() {
-        const nomor = document.getElementById("nomorBaru").value;
+async function updateNomor(action) {
+    try {
 
-        fetch(scriptURL, {
+        const response = await fetch(scriptURL, {
             method: "POST",
-            body: JSON.stringify({ nomor: nomor })
-        })
-        .then(res => res.text())
-        .then(() => {
-            alert("Nomor berhasil diupdate");
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ aksi: action })
         });
+
+        const result = await response.json();
+
+        if (result.success) {
+            document.getElementById("status").innerText = "Berhasil diperbarui ✅";
+        } else {
+            document.getElementById("status").innerText = "Gagal memperbarui ❌";
+        }
+
+    } catch (error) {
+        console.error("ERROR UPDATE:", error);
+        document.getElementById("status").innerText = "Terjadi kesalahan ⚠";
     }
+}
+
 </script>
 
 </body>
